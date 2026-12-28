@@ -1,0 +1,9 @@
+order 4: (orientations, graphs) [(1, 1), (2, 6), (4, 15), (6, 4), (8, 16), (12, 12), (14, 3), (18, 6), (24, 1)]
+path(6): orientations=32 orders=720
+  (reachable pairs, orders) [(5, 122), (6, 300), (7, 142), (8, 94), (9, 40), (11, 20), (15, 2)]
+star(6): orientations=32 orders=720
+  (reachable pairs, orders) [(5, 240), (9, 240), (11, 240)]
+cycle(5): orientations=30 orders=120
+  (reachable pairs, orders) [(6, 80), (8, 30), (10, 10)]
+complete(5): orientations=120 orders=120
+  (reachable pairs, orders) [(10, 120)]

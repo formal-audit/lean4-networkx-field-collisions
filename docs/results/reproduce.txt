@@ -1,0 +1,11 @@
+NetworkX 3.7
+default node and edge {} {}
+fresh names {'id': 42} {'source': 'archive'}
+isolated vertex DiGraph [0]
+path [0, 1, 2, 3, 4, 5] arcs [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5)] reachable 15
+path [0, 2, 4, 1, 3, 5] arcs [(0, 1), (2, 1), (2, 3), (4, 3), (4, 5)] reachable 5
+column alias [{'source': 'x', 'target': 1, 'tag': 7}]
+distinct columns [{'source': 0, 'target': 1, 'ekey': 'x', 'tag': 7}]
+guard Reserved field 'id' in attribute data
+guard Repeated internal field 'directed'
+guard Repeated internal field 'source'

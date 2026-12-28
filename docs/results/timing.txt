@@ -1,0 +1,6 @@
+64 vertices node_link_data 0.019 ms
+64 vertices node_data 0.031 ms
+1024 vertices node_link_data 0.280 ms
+1024 vertices node_data 0.451 ms
+8192 vertices node_link_data 2.293 ms
+8192 vertices node_data 3.737 ms

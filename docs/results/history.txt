@@ -1,0 +1,5 @@
+3.3: loss=True nodes_as_directed=unavailable source='x'
+3.4: loss=True nodes_as_directed=True source='x'
+3.6.1: loss=True nodes_as_directed=True source='x'
+3.7: loss=True nodes_as_directed=True source='x'
+3.7.1rc0.dev0: loss=True nodes_as_directed=True source='x'
