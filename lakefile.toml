@@ -1,0 +1,15 @@
+name = "fields"
+version = "1.0.0"
+keywords = ["math", "graphs"]
+defaultTargets = ["Fields", "Palomar"]
+
+[leanOptions]
+autoImplicit = false
+pp.unicode.fun = true
+
+[[lean_lib]]
+name = "Fields"
+
+[[lean_lib]]
+name = "Palomar"
+roots = ["Palomar.Challenge", "Palomar.Solution"]

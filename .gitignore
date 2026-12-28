@@ -1,0 +1,15 @@
+/.lake
+/notes
+/.vscode
+/CLAUDE.md
+__pycache__/
+*.py[cod]
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+*.xdv
+*.synctex.gz
+.ruff_cache/
+.pytest_cache/
