@@ -1,0 +1,231 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,headheight=14pt,headsep=.24in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,fancyhdr,xcolor,microtype}
+\definecolor{ink}{RGB}{24,52,74}
+\definecolor{sea}{RGB}{10,103,104}
+\usepackage[pdftitle={When a field name orients a graph},pdfauthor={},colorlinks=true,allcolors=sea]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}Field collisions in flat graph data}
+\fancyhead[R]{\small\sffamily\color{ink}NetworkX 3.7}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\newtheoremstyle{result}{5pt}{3pt}{\itshape}{}{\color{sea}\bfseries}{.}{.6em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newcommand{\lean}[1]{\textup{\small\ttfamily\color{sea}\detokenize{#1}}}
+\newcommand{\head}[1]{\par\textbf{\color{ink}#1}\enspace}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\nxsrc}[2]{\href{https://github.com/networkx/networkx/blob/49ca2290b80c1389eb4d8d8e49dcba73f8fec016/networkx/#1}{#2}}
+\newcommand{\issue}[1]{\href{https://github.com/networkx/networkx/issues/#1}{\##1}}
+\newcommand{\pr}[1]{\href{https://github.com/networkx/networkx/pull/#1}{\##1}}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont When a field name orients a graph\par}
+{\sffamily\color{sea}28 December 2026\par}
+\medskip
+\textbf{Abstract.}
+A field named \code{directed} can turn an undirected NetworkX graph
+into a directed acyclic graph. As the node insertion order varies, the
+possible arc sets are exactly the acyclic orientations of the original
+graph. The mechanism is dictionary replacement before JSON encoding.
+It also explains why a provenance attribute can disappear and a
+multigraph key can occupy a source column. Lean proves an exact field
+safety criterion and the orientation equivalence. Exhaustive tests
+compare the native converter with an independent enumeration of arc sets.
+
+\section{A direction chosen by insertion order}
+The node-link interface lets a caller choose the field that holds
+the node list. Consider a path in a bidirectional transport network.
+\begin{verbatim}
+import networkx as nx
+G = nx.path_graph(6)
+d = nx.node_link_data(G, nodes="directed")
+H = nx.node_link_graph(d, nodes="directed")
+\end{verbatim}
+The export writes \code{False} into the orientation field and then
+overwrites it with the node list. The importer interprets a nonempty
+list as true. Only the directions used to write the undirected edges
+survive. A single isolated node already changes graph type. On the
+empty graph the list is false and the type stays undirected.
+
+\begin{figure}[h]
+\centering\includegraphics[width=\linewidth]{result.pdf}
+\caption{Measured outputs on the same labeled path. Each node order
+is tested once. A pair $(u,v)$ counts when $v$ is reachable from
+$u$ by a positive-length directed walk. The input has 30 such pairs.}
+\label{fig:orders}
+\end{figure}
+
+The names deliberately conflict in this example. A flat dictionary
+cannot store both values at the same name. The safety question is
+whether the exporter detects this before a structurally different
+graph can be read. Its existing
+\nxsrc{readwrite/json_graph/node_link.py\#L120-L138}{uniqueness test}
+applies inside edge rows.
+
+\newpage
+\section{A precise field criterion}
+Let $K$ be a key set and $A$ a value set. A row of user attributes is a
+function $a:K\to A_\bot$, with $\bot$ denoting absence. Even a stored
+null value counts as present. A list of internal writes
+$F=((k_1,v_1),\ldots,(k_r,v_r))$ is applied from left to right to $a$,
+giving $W_F(a)$. Let $S$ be the set of written names and $T_S$ remove
+their entries. A node row writes its identifier. An edge row writes its
+endpoints and, for a multigraph, its key. At the outer level $a$ is
+empty and the flags, graph attributes, nodes and edges are writes.
+
+\begin{theorem}[Information loss]\label{thm:loss}
+$T_S W_F(a)=T_S a$. For fixed $F$, the images of $a$ and $b$ are equal
+if and only if $a$ and $b$ agree off $S$. Each nonempty fiber contains
+an injective copy of the functions $S\to A_\bot$.
+\end{theorem}
+\begin{proof}
+Outside $S$ each update leaves the queried value unchanged. At a key
+in $S$ the final write determines the output independently of the
+initial row. Both statements follow by induction on $F$. Replacing
+the attributes in $S$ by arbitrary assignments gives the injection,
+since querying each key in $S$ recovers its replacement.
+\end{proof}
+
+Consequently a fiber for finite $A$ has $(|A|+1)^{|S|}$ elements.
+The injection is onto the fiber because equality of outputs already
+fixes the complement. This counts mappings under extensional equality.
+Iteration order and side information, such as the set of attributes
+known to be present, are outside the model.
+
+\begin{theorem}[Guard]\label{thm:guard}
+Call the row faithful if stripping the export recovers $a$ and every
+internal pair can be looked up with its requested value. This holds
+exactly when $a$ is absent on $S$ and writes at a shared name agree.
+For a fixed list of names and at least two possible values, the row is
+faithful for every assignment of internal values if and only if $a$
+is absent there and the names have no repetitions.
+\end{theorem}
+\begin{proof}
+The first condition follows from the stripping law. Equal lookup
+results at a key force agreement. Conversely, agreement makes the last
+write serve every request at that key. Distinct names imply agreement
+for all values. If a repeated name occurs, assign unequal values to
+two occurrences. No single lookup can return both. The Lean proof
+constructs a conflicting list by induction on the supplied names.
+\end{proof}
+
+The universal criterion is local to a dictionary. A node identifier
+and an edge source may share a name because they live in different
+rows. A user attribute under the same name as the identifier disappears
+even when the values coincide.
+
+\newpage
+\section{All attainable arc sets}
+Let $G$ be a finite symmetric irreflexive relation on the vertex set
+$V$. The edge iterator visits vertices in insertion order. On visiting
+$x$ it emits $(x,y)$ for each neighbor $y$ outside the set of previously
+visited vertices. It then marks $x$ as seen. The
+\nxsrc{classes/reportviews.py\#L1044-L1051}{data view} uses this rule.
+Let $H(G,L)$ be the imported arc relation when \code{nodes="directed"}
+and $L$ gives the order. The graph labels are distinct strings or
+integers and the retained edge rows are otherwise well formed.
+
+\begin{theorem}[Orientation spectrum]\label{thm:orientation}
+An arc relation $D$ is $H(G,L)$ for some order $L$ of $V$ if and only if
+\[
+ G(x,y)\ \Longleftrightarrow\ D(x,y)\lor D(y,x)
+ \quad\text{for all }x,y,\qquad
+ D\text{ has no positive-length closed walk}.
+\]
+With a separate node field \code{nodes}, the imported relation is $G$.
+\end{theorem}
+\begin{proof}
+For distinct $x,y$, induction on the visit list identifies emission
+with the strict order of the first positions of $x$ and $y$. A separate
+field leaves the directed flag false. Undirected insertion then restores
+both directions for each emitted row.
+
+If $V$ is empty, both relations are empty. Otherwise the aliased flag
+makes the result directed. Exactly one direction survives for each
+edge. Every directed walk increases the position strictly at each step,
+so no positive-length walk closes.
+
+Conversely, for a vertex $v$ let $P(v)$ contain the starting vertices
+of positive-length walks to $v$ in $D$. If $D(u,v)$, then
+$P(u)\subseteq P(v)$ by appending the arc. The containment is strict
+since $u$ belongs to $P(v)$ but not $P(u)$. Thus sorting vertices by
+increasing $|P(v)|$, resolving ties in any order, places every arc
+forward. Coverage supplies a direction for every edge. The opposite
+direction would contradict the strict rank increase. The iterator
+therefore emits exactly $D$.
+\end{proof}
+
+The Lean proof constructs the order by merge sort. It counts
+predecessors along the input list, which also works if a vertex occurs
+more than once. For a NetworkX graph the list has no repetitions. The
+proof uses finite order theory only. By a classical
+\href{https://doi.org/10.1016/0012-365X(73)90108-8}{theorem of Stanley},
+the number of possible orientations is $(-1)^{|V|}\chi_G(-1)$, where
+$\chi_G$ is the chromatic polynomial. This enumeration theorem is
+background and lies outside the formal development.
+
+\newpage
+\section{Consequences and checks}
+\head{A path}
+Every orientation of an $n$-vertex path is acyclic, giving $2^{n-1}$
+outputs for $n\ge 1$. Reachability ranges from $n-1$ directed pairs
+in an alternating orientation to $\binom n2$ in a monotone orientation,
+with possible gaps. Each edge supplies a reachable pair, and acyclicity
+excludes the reverse. Under uniform random node order, a fixed directed
+segment of length $k$ is traversable in exactly one of the $(k+1)!$
+relative orders of its vertices. Linearity of expectation gives
+\[
+ \mathbb E R_n = \sum_{k=1}^{n-1}\frac{2(n-k)}{(k+1)!}.
+\]
+This is a calculation from the emission rule, separate from the Lean
+proofs. Figure~\ref{fig:orders} gives the actual distribution at $n=6$.
+An independent check enumerates both directions of every edge, tests
+acyclicity by transitive closure, and compares the resulting sets with
+all imports.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Graph & Orders & Distinct outputs & Attained pair counts\\
+\midrule
+Path on 6 &720&32&5, 6, 7, 8, 9, 11, 15\\
+Star on 6 &720&32&5, 9, 11\\
+Cycle on 5 &120&30&6, 8, 10\\
+Complete on 5 &120&120&10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\head{Ordinary data}
+Default names can collide with user metadata without any customized
+header. A node attribute \code{id=42} and an edge attribute
+\code{source="archive"} are replaced by structural identifiers and then
+filtered on import. The format has historically reserved those names
+(\issue{1058}). A lossless caller can select fresh names at both ends.
+In \nxsrc{convert_matrix.py\#L296-L314}{DataFrame export} the values
+in the same dictionary model are columns. With \code{edge_key="source"},
+an edge from 0 to 1 with key \code{"x"} yields a source of \code{"x"}.
+
+\head{Intervention}
+Check active roles for distinctness in each dictionary and reject
+overlap with user fields. This introduces an exception for ambiguous
+exports. A warning and an opt-in strict mode would leave existing
+callers time to choose fresh names. Passing attribute dictionaries to
+bulk insertion also avoids a separate Python keyword collision.
+The reference wrappers implement these operations for direct native
+data. Type conversion through JSON, reordered DataFrame rows and
+nonstandard graph backends are outside the claims.
+
+\end{document}

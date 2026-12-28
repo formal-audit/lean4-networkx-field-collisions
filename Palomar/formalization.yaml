@@ -1,0 +1,136 @@
+version: "v0.4"
+
+project:
+  name: "When a field name orients a graph"
+  description: >-
+    An internal node table can shadow a directedness flag. For a fixed finite
+    simple undirected graph, varying the node order produces precisely the
+    acyclic orientations after import. A common dictionary law gives an exact
+    guard for user data and internal columns in flat graph exports.
+  authors:
+    - The-Anh Vu-Le
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: ["cs.DM", "cs.SE"]
+  msc2020: ["05C20", "05C85", "68N30"]
+
+sources:
+  - title: "When a field name orients a graph"
+    type: original-proof
+    location: docs/paper/main.pdf
+    relationship: other
+    note: "A dictionary preservation criterion and its consequences for the graph orientation chosen by the iterator."
+  - title: "NetworkX node-link conversion"
+    type: software
+    location: https://github.com/networkx/networkx/blob/49ca2290b80c1389eb4d8d8e49dcba73f8fec016/networkx/readwrite/json_graph/node_link.py
+    relationship: background
+    note: "Header and attribute updates."
+  - title: "NetworkX edge data iterator"
+    type: software
+    location: https://github.com/networkx/networkx/blob/49ca2290b80c1389eb4d8d8e49dcba73f8fec016/networkx/classes/reportviews.py#L1044-L1051
+    relationship: background
+    note: "Iteration in insertion order."
+  - title: "NetworkX tabular conversion"
+    type: software
+    location: https://github.com/networkx/networkx/blob/49ca2290b80c1389eb4d8d8e49dcba73f8fec016/networkx/convert_matrix.py#L289-L314
+    relationship: background
+    note: "Column name collisions."
+  - title: "Reserved node attribute name"
+    type: issue
+    location: https://github.com/networkx/networkx/issues/1058
+    relationship: background
+    note: "Historical limitation."
+  - title: "Acyclic orientations of graphs"
+    type: article
+    location: https://doi.org/10.1016/0012-365X(73)90108-8
+    relationship: background
+    note: "Classical orientation count used in an independent test."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Lean proves the information retained by ordered writes, an exact guard for
+    uniform field safety, restoration with a distinct header and the
+    attainable orientation theorem for the aliased header. The graph relation
+    is symmetric and irreflexive on a finite covered type.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex CLI 0.178.0
+      tool_setup: >-
+        Lean 4.37.1, Std, axiom audit, Lake Comparator, NanoDa, Python
+        3.14.10 and pdfLaTeX. Original results workflow from
+        vltanh/formalize-math-paper 4.8.3.
+      cost:
+        wall_time: "0:11:07 through the result map, aggregate session time unavailable"
+        spend_usd: not tracked
+        hardware: Linux x86-64
+      prompting_notes: Check the mechanism, derive exact bounds and test a remedy.
+  spend_usd: not tracked
+  notes: The maintainer selected the scope. See docs/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    The finite fiber count follows in the paper from the injective family and
+    off-field equality proved in Lean. The vertex scan depends on first
+    positions. Positive closed walks define cycles. The path mean, chromatic
+    evaluation and source correspondence are outside the proofs.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated statement, proof and source review
+  notes: >-
+    The review checked historical reservation of names, equal-value
+    collisions, empty graphs and undirected iteration order. Independent tests
+    compared arc outputs with all acyclic assignments and verified the path
+    mean.
+
+alignment:
+  namespace: FieldsChallenge
+  statements:
+    - source: "thm:loss"
+      lean: FieldsChallenge.recover
+      module: Palomar.Solution
+      status: proved
+      note: "Exact decoded user attributes."
+    - source: "thm:loss"
+      lean: FieldsChallenge.indistinguishable
+      module: Palomar.Solution
+      status: proved
+      note: "Equality of dictionaries is determined off the internal fields."
+    - source: "thm:loss"
+      lean: FieldsChallenge.fiber
+      module: Palomar.Solution
+      status: proved
+      note: "Optional assignments on reserved keys give an injective family."
+    - source: "thm:guard"
+      lean: FieldsChallenge.faithful_iff
+      module: Palomar.Solution
+      status: proved
+      note: "Exact safety condition at the supplied values."
+    - source: "thm:guard"
+      lean: FieldsChallenge.uniform_guard
+      module: Palomar.Solution
+      status: proved
+      note: "An executable check is necessary and sufficient uniformly in values."
+    - source: "thm:orientation"
+      lean: FieldsChallenge.safe_header
+      module: Palomar.Solution
+      status: proved
+      note: "A separate node field restores the undirected relation."
+    - source: "thm:orientation"
+      lean: FieldsChallenge.orientations
+      module: Palomar.Solution
+      status: proved
+      note: "All and only acyclic orientations occur when the node table replaces the directed flag."

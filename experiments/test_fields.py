@@ -136,3 +136,39 @@ class TestFields(unittest.TestCase):
         self.assertEqual(frame(keyed(), edge_key=None)["source"].tolist(), [0])
         with self.assertRaises(nx.NetworkXError):
             nx.node_link_data(g, source="x", target="x")
+
+
+class TestPopulation(unittest.TestCase):
+    def test_path_expectation(self):
+        from fractions import Fraction
+        from math import factorial
+
+        from spectrum import observed, path, reachability
+
+        for n in range(1, 7):
+            pairs = reachability(n, observed(n, path(n)))
+            total = sum(k * f for k, f in pairs)
+            expected = sum(Fraction(2 * (n - k), factorial(k + 1)) for k in range(1, n))
+            self.assertEqual(Fraction(total, factorial(n)), expected)
+            self.assertEqual((pairs[0][0], pairs[-1][0]), (n - 1, n * (n - 1) // 2))
+
+    def test_chromatic_identity(self):
+        from itertools import combinations
+
+        from spectrum import observed, path
+
+        for n, edges in [
+            (5, path(5)),
+            (5, path(5) + [(4, 0)]),
+            (5, list(combinations(range(5), 2))),
+        ]:
+            total = 0
+            for bits in product([False, True], repeat=len(edges)):
+                classes = list(range(n))
+                for (i, j), chosen in zip(edges, bits, strict=True):
+                    if chosen:
+                        classes = [
+                            classes[j] if c == classes[i] else c for c in classes
+                        ]
+                total += (-1) ** (sum(bits) + len(set(classes)) + n)
+            self.assertEqual(total, len(observed(n, edges)))
