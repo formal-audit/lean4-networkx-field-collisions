@@ -20,6 +20,12 @@ The node table replaces the `directed` flag. A nonempty list tests true. The imp
 
 ![An increasing visit order leaves 15 reachable pairs. Visiting even vertices first leaves only 5. A histogram counts the orders producing each pair total.](docs/figures/result.svg)
 
+## Prior work
+
+[NetworkX issue 1058](https://github.com/networkx/networkx/issues/1058) concerns a reserved `id` inside a node record. [PR 7532](https://github.com/networkx/networkx/pull/7532) made the name of the node table configurable. The example above places that table in the same slot as the graph’s direction flag.
+
+[Stanley’s work on acyclic orientations](https://doi.org/10.1016/0012-365X(73)90108-8) supplies an independent way to count the possible orientations. The Lean proof connects them to this exporter by constructing a node insertion order for each attainable direction assignment.
+
 ## Collisions in ordinary data
 
 * With default names, `G.add_node("n", id=42)` loses `id` in the round trip. An edge attribute such as `source="archive"` also disappears. These names were [historically reserved](https://networkx.org/documentation/networkx-2.0/reference/readwrite/generated/networkx.readwrite.json_graph.node_link_data.html). The current documentation omits the loss warning.
