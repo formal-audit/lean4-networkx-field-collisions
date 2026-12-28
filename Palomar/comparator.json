@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "definition_names": [],
+  "enable_nanoda": true,
+  "theorem_names": [
+    "FieldsChallenge.recover",
+    "FieldsChallenge.indistinguishable",
+    "FieldsChallenge.fiber",
+    "FieldsChallenge.faithful_iff",
+    "FieldsChallenge.uniform_guard",
+    "FieldsChallenge.safe_header",
+    "FieldsChallenge.orientations"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,7 @@
+FieldsChallenge.faithful_iff uses [propext, Quot.sound]
+FieldsChallenge.fiber uses [propext, Quot.sound]
+FieldsChallenge.indistinguishable uses [propext, Quot.sound]
+FieldsChallenge.orientations uses [propext, Classical.choice, Quot.sound]
+FieldsChallenge.recover uses [propext, Quot.sound]
+FieldsChallenge.safe_header uses [propext, Classical.choice, Quot.sound]
+FieldsChallenge.uniform_guard uses [propext, Quot.sound]

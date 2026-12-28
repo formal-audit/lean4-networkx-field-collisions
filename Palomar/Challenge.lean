@@ -107,7 +107,7 @@ theorem safe_header (G : Relation V) (hG : Simple G)
     (vs : List V) (hall : ∀ x, x ∈ vs) : read G "nodes" vs = G := by sorry
 
 theorem orientations (G D : Relation V) (hG : Simple G)
-    (vs : List V) (hn : vs.Nodup) (hall : ∀ x, x ∈ vs) :
+    (vs : List V) (hall : ∀ x, x ∈ vs) :
     (∃ us, us.Perm vs ∧ read G "directed" us = D) ↔ Covers G D ∧ Acyclic D := by sorry
 
 end FieldsChallenge
